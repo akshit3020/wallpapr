@@ -1,0 +1,145 @@
+    // <View className="items-center">
+    //   <View
+    //     style={{
+    //       height: 220,
+    //       width: 130,
+    //       borderRadius: 28,
+    //       backgroundColor: "#0a0a0a",
+    //       padding: 2,
+    //       shadowColor: "#000",
+    //       shadowOpacity: 0.3,
+    //       shadowRadius: 12,
+    //       shadowOffset: { width: 0, height: 6 },
+    //       elevation: 8,
+    //     }}
+    //   >
+    //     <View
+    //       style={{
+    //         flex: 1,
+    //         borderRadius: 26,
+    //         backgroundColor: "#1c1c1e",
+    //         padding: 2,
+    //       }}
+    //     >
+    //       <View
+    //         style={{
+    //           flex: 1,
+    //           borderRadius: 24,
+    //           backgroundColor: bgColor,
+    //           overflow: "hidden",
+    //           alignItems: "center",
+    //           justifyContent: "center",
+    //         }}
+    //       >
+    //         {/* Punch-hole */}
+    //         <View
+    //           style={{
+    //             position: "absolute",
+    //             top: 6,
+    //             alignSelf: "center",
+    //             width: 7,
+    //             height: 7,
+    //             borderRadius: 4,
+    //             backgroundColor: "#000",
+    //             zIndex: 10,
+    //           }}
+    //         />
+
+    //         {/* Grid */}
+    //         <View
+    //           style={{
+    //             flexDirection: "row",
+    //             flexWrap: "wrap",
+    //             justifyContent: "center",
+    //             gap: 3,
+    //             paddingHorizontal: 14,
+    //             paddingTop: showTime ? 36 : 20,
+    //           }}
+    //         >
+    //           {Array.from({ length: squares }).map((_, i) => (
+    //             <View
+    //               key={i}
+    //               style={{
+    //                 width: 10,
+    //                 height: 10,
+    //                 borderRadius: 3,
+    //                 backgroundColor:
+    //                   i < activeCount ? activeColor : inactiveColor,
+    //                 opacity: i < activeCount ? 1 : 0.35,
+    //               }}
+    //             />
+    //           ))}
+    //         </View>
+    //       </View>
+    //     </View>
+    //   </View>
+    // </View>
+
+
+    {/* Grid overlay */}
+      // <View className="absolute w-[125px] flex-row flex-wrap justify-center gap-[3px]">
+      //   {squares.map((_, i) => (
+      //     <View
+      //       key={i}
+      //       className="h-2 w-2"
+      //       style={{
+      //         backgroundColor: i < activeCount ? activeColor : inactiveColor,
+      //       }}
+      //     />
+      //   ))}
+
+
+
+
+
+
+
+
+
+      function Preview({ squares, activeColor, inactiveColor, bgColor }) {
+  const activeCount = Math.floor(squares * 0.42);
+
+  return (
+    <View className="relative items-center justify-center">
+    <View className="absolute">
+      add full screen preview button here, use icon from phosphor, its working is to expand the next view phone frame into full screen
+    </View>
+      {/* Phone Frame */}
+      <View className="relative h-[250px] w-[140px] rounded-[32px] bg-black p-[2px] shadow-xl">
+        {/* Outer body */}
+        <View className="flex-1 rounded-[32px] bg-neutral-800 p-[2px]">
+          {/* Screen */}
+          {/* <View className="flex-1 overflow-hidden rounded-[32px] bg-white"> */}
+          <View
+            className="flex-1 overflow-hidden rounded-[32px]"
+            style={{
+              backgroundColor: bgColor,
+            }}
+          >
+            {/* Punch-hole camera (Android style) */}
+            <View className="absolute top-1.5 z-10 h-[7px] w-[7px] self-center rounded-full bg-black" />
+
+            {/* Subtle top speaker */}
+            <View className="absolute h-[1px] w-[40px] self-center rounded-full bg-black" />
+          </View>
+        </View>
+
+        {/* Side buttons */}
+        <View className="absolute right-[-2px] top-[60px] h-[30px] w-[2px] rounded-full bg-neutral-700" />
+        <View className="absolute right-[-2px] top-[100px] h-[20px] w-[2px] rounded-full bg-neutral-700" />
+      </View>
+
+      <View className="absolute w-[125px] flex-row flex-wrap justify-center gap-[3px]">
+        {Array.from({ length: squares }).map((_, i) => (
+          <View
+            key={i}
+            className="h-2 w-2"
+            style={{
+              backgroundColor: i < activeCount ? activeColor : inactiveColor,
+            }}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
