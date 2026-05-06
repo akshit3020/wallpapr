@@ -3,7 +3,7 @@ export const wallpapers = [
     id: "1",
     title: "Hour Tracker",
     description: "A square fills every hour of the day",
-    squares: 24,
+    squares: 24, // for preview
     totalCells: 24,
     refreshInterval: "per hour",
   },

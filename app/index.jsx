@@ -1,6 +1,5 @@
 import { useRouter } from "expo-router";
-import { Settings } from "lucide-react-native";
-import { ArrowRightIcon } from "phosphor-react-native";
+import { ArrowRightIcon, GearSixIcon } from "phosphor-react-native";
 import {
   FlatList,
   Pressable,
@@ -22,7 +21,10 @@ function SquareGrid({ count = 30 }) {
     <View className="items-center justify-center">
       {/* Phone Frame */}
       {/* <View className="relative h-[250px] w-[160px] rounded-[36px] border border-neutral-400 bg-white p-4 shadow-sm"></View> */}
-      <View className="relative h-[250px] w-[140px] rounded-[32px] bg-black p-[2px] shadow-xl">
+      <View
+        className="relative h-[250px] w-[140px] rounded-[32px] bg-black p-[2px]"
+        style={{ elevation: 0.5 }}
+      >
         {/* Outer body */}
         <View className="flex-1 rounded-[32px] bg-neutral-800 p-[2px]">
           {/* Screen */}
@@ -58,7 +60,10 @@ function WallpaperCard({ item }) {
   const router = useRouter();
 
   return (
-    <Pressable className="mb-4 flex-1 justify-between gap-1 rounded-2xl border border-neutral-200 bg-white p-4 shadow-lg">
+    <Pressable
+      className="mb-4 flex-1 justify-between gap-1 rounded-2xl border border-neutral-200 bg-white p-4"
+      style={{ elevation: 1 }}
+    >
       <View>
         <SquareGrid count={item.squares} />
 
@@ -70,6 +75,7 @@ function WallpaperCard({ item }) {
           <Text className="text-sm text-neutral-500">{item.description}</Text>
         </View>
       </View>
+
       <TouchableOpacity
         onPress={() =>
           router.push({
@@ -79,11 +85,11 @@ function WallpaperCard({ item }) {
         }
       >
         <View className="flex-row items-center justify-center gap-1">
-          <Text className="text-md italic tracking-widest text-green-800 underline">
+          <Text className="text-md italic tracking-widest text-green-600 underline">
             Configure
           </Text>
 
-          <ArrowRightIcon size={16} color="#166534" />
+          <ArrowRightIcon size={20} color="#16a34a" />
         </View>
       </TouchableOpacity>
     </Pressable>
@@ -94,8 +100,12 @@ export default function Index() {
   return (
     <SafeAreaView className="flex-1 bg-green-50">
       <StatusBar barStyle="dark-content" backgroundColor="white" />
+
       {/* Header */}
-      <View className="border-b border-neutral-200 bg-white px-5 pb-3 pt-4 shadow-lg">
+      <View
+        className="border-b border-neutral-200 bg-white px-5 pb-3 pt-4"
+        style={{ elevation: 2 }}
+      >
         <View className="flex-row items-start justify-between">
           {/* Brand + Description */}
           <View className="flex-1 pr-4">
@@ -109,8 +119,11 @@ export default function Index() {
           </View>
 
           {/* Settings Button */}
-          <Pressable className="h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 shadow-lg">
-            <Settings size={26} color="#262626" />
+          <Pressable
+            className="h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50"
+            style={{ elevation: 0.5 }}
+          >
+            <GearSixIcon size={24} color="#404040" weight="regular" />
           </Pressable>
         </View>
       </View>

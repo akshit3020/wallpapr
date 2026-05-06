@@ -21,6 +21,20 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { wallpapers } from "../data/data";
+//
+import { useRef } from "react";
+import { captureRef } from "react-native-view-shot";
+import {
+  scheduleWallpaperRefresh,
+  setLockScreenWallpaper,
+} from "../modules/WallpaperModule";
+
+// interval map matching your data
+const INTERVAL_MAP = {
+  "per hour": 60,
+  "per day": 1440,
+};
+//
 
 const ACTIVE_COLORS = [
   { label: "Emerald", value: "#22c55e" },
@@ -56,14 +70,17 @@ function SectionLabel({ children }) {
 
 function Card({ children }) {
   return (
-    <View className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-lg">
+    <View
+      className="rounded-2xl border border-neutral-200 bg-white p-4"
+      style={{ elevation: 1 }}
+    >
       {children}
     </View>
   );
 }
 
 function RowDivider() {
-  return <View className="my-1.5 h-0.5 bg-neutral-100" />;
+  return <View className="my-2 h-0.5 bg-neutral-100" />;
 }
 
 function ColorRow({ colors, selected, onSelect }) {
@@ -119,6 +136,7 @@ function Preview({
   gapSize,
   gridPosition,
   roundedSquares,
+  gridRef,
 }) {
   const [fullscreen, setFullscreen] = useState(false);
   const activeCount = Math.floor(squares * 0.42);
@@ -132,7 +150,8 @@ function Preview({
       {/* Fullscreen Button */}
       <TouchableOpacity
         onPress={() => setFullscreen(true)}
-        className="absolute right-0 top-0 z-10 h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 p-1.5 shadow-lg"
+        className="absolute right-0 top-0 z-10 h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 p-1.5"
+        style={{ elevation: 0.5 }}
       >
         <ArrowsOutIcon size={20} color="#262626" />
       </TouchableOpacity>
@@ -149,12 +168,14 @@ function Preview({
         >
           {/* Grid */}
           <View
+            ref={gridRef}
             style={{
               flexDirection: "row",
               flexWrap: "wrap",
               justifyContent: "center",
               gap: GAP_MAP[gapSize],
               paddingHorizontal: 24,
+              backgroundColor: bgColor, // needed for capture
             }}
           >
             {Array.from({ length: totalCells }).map((_, i) => (
@@ -175,15 +196,19 @@ function Preview({
           {/* Close Button */}
           <TouchableOpacity
             onPress={() => setFullscreen(false)}
-            className="absolute right-5 top-14 h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 p-1.5 shadow-lg"
+            className="absolute right-5 top-14 h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 p-1.5"
+            style={{ elevation: 0.5 }}
           >
-            <ArrowsInIcon size={22} color="#262626" />
+            <ArrowsInIcon size={20} color="#262626" />
           </TouchableOpacity>
         </SafeAreaView>
       </Modal>
 
       {/* Phone Frame */}
-      <View className="relative h-[250px] w-[140px] rounded-[32px] bg-black p-[2px] shadow-xl">
+      <View
+        className="relative h-[250px] w-[140px] rounded-[32px] bg-black p-[2px]"
+        style={{ elevation: 0.5 }}
+      >
         {/* Outer body */}
         <View className="flex-1 rounded-[32px] bg-neutral-800 p-[2px]">
           {/* Screen */}
@@ -234,20 +259,44 @@ export default function ConfigureScreen() {
   const [roundedSquares, setRoundedSquares] = useState(true);
   // const [autoRefresh, setAutoRefresh] = useState(true);
 
+  const gridRef = useRef(null);
+
+  const handleApply = async () => {
+    try {
+      const base64 = await captureRef(gridRef, {
+        format: "png",
+        result: "base64",
+        width: 1080,
+        height: 1920,
+      });
+      await setLockScreenWallpaper(base64);
+      const intervalMinutes = INTERVAL_MAP[selectedItem.refreshInterval];
+      await scheduleWallpaperRefresh(base64, intervalMinutes);
+      alert("Wallpaper applied!");
+    } catch (e) {
+      alert("Failed: " + e.message);
+    }
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-green-50">
       <StatusBar barStyle="dark-content" backgroundColor="white" />
+
       {/* Header */}
-      <View className="border-b border-neutral-200 bg-white px-5 pb-3 pt-4 shadow-lg">
-        <View className="flex-row items-start gap-4">
+      <View
+        className="border-b border-neutral-200 bg-white px-5 pb-3 pt-4"
+        style={{ elevation: 2 }}
+      >
+        <View className="relative items-center justify-center">
           <Pressable
             onPress={() => router.back()}
-            className="h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 shadow-lg"
+            className="absolute left-0 h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50"
+            style={{ elevation: 0.5 }}
           >
-            <ArrowLeftIcon size={20} color="#262626" />
+            <ArrowLeftIcon size={24} color="#404040" weight="regular" />
           </Pressable>
 
-          <View className="flex-1 pr-4">
+          <View className="items-center">
             <Text className="text-2xl font-extrabold tracking-tight text-neutral-800">
               {selectedItem.title}
             </Text>
@@ -279,6 +328,7 @@ export default function ConfigureScreen() {
             gapSize={gapSize}
             gridPosition={gridPosition}
             roundedSquares={roundedSquares}
+            gridRef={gridRef}
           />
         </Card>
         <View className="h-5" />
@@ -483,32 +533,47 @@ export default function ConfigureScreen() {
         <SectionLabel>About</SectionLabel>
         <Card>
           <View className="flex-row items-center justify-between py-1">
-            <Text className="text-sm text-neutral-500">Total cells</Text>
+            <Text className="text-sm text-neutral-800">Total cells</Text>
             <Text className="text-sm font-semibold text-neutral-800">
               {selectedItem.totalCells}
             </Text>
           </View>
           <RowDivider />
           <View className="flex-row items-center justify-between py-1">
-            <Text className="text-sm text-neutral-500">Refresh interval</Text>
+            <Text className="text-sm text-neutral-800">Refresh interval</Text>
             <Text className="text-sm font-semibold text-neutral-800">
               {selectedItem.refreshInterval}
             </Text>
           </View>
         </Card>
         <View className="h-8" />
+
         {/* Apply */}
         <TouchableOpacity
           activeOpacity={0.85}
+          // onPress={() => {
+          //   const configData = {
+          //     wallpaperId: selectedItem.id,
+          //     title: selectedItem.title,
+          //     activeColor,
+          //     inactiveColor,
+          //     bgColor,
+          //     squareSize,
+          //     gapSize,
+          //     gridPosition,
+          //     roundedSquares,
+          //     totalCells: selectedItem.totalCells,
+          //     squares: selectedItem.squares,
+          //   };
+
+          //   console.log("Selected Configuration:", configData);
+          // }}
+          onPress={handleApply}
           style={{
             backgroundColor: "#22c55e",
             borderRadius: 16,
             paddingVertical: 15,
             alignItems: "center",
-            shadowColor: "#16a34a",
-            shadowOpacity: 0.4,
-            shadowRadius: 10,
-            shadowOffset: { width: 0, height: 4 },
             elevation: 6,
           }}
         >
