@@ -21,20 +21,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { wallpapers } from "../data/data";
-//
-import { useRef } from "react";
-import { captureRef } from "react-native-view-shot";
-import {
-  scheduleWallpaperRefresh,
-  setLockScreenWallpaper,
-} from "../modules/WallpaperModule";
-
-// interval map matching your data
-const INTERVAL_MAP = {
-  "per hour": 60,
-  "per day": 1440,
-};
-//
 
 const ACTIVE_COLORS = [
   { label: "Emerald", value: "#22c55e" },
@@ -136,7 +122,6 @@ function Preview({
   gapSize,
   gridPosition,
   roundedSquares,
-  gridRef,
 }) {
   const [fullscreen, setFullscreen] = useState(false);
   const activeCount = Math.floor(squares * 0.42);
@@ -168,14 +153,12 @@ function Preview({
         >
           {/* Grid */}
           <View
-            ref={gridRef}
             style={{
               flexDirection: "row",
               flexWrap: "wrap",
               justifyContent: "center",
               gap: GAP_MAP[gapSize],
               paddingHorizontal: 24,
-              backgroundColor: bgColor, // needed for capture
             }}
           >
             {Array.from({ length: totalCells }).map((_, i) => (
@@ -259,24 +242,22 @@ export default function ConfigureScreen() {
   const [roundedSquares, setRoundedSquares] = useState(true);
   // const [autoRefresh, setAutoRefresh] = useState(true);
 
-  const gridRef = useRef(null);
-
-  const handleApply = async () => {
-    try {
-      const base64 = await captureRef(gridRef, {
-        format: "png",
-        result: "base64",
-        width: 1080,
-        height: 1920,
-      });
-      await setLockScreenWallpaper(base64);
-      const intervalMinutes = INTERVAL_MAP[selectedItem.refreshInterval];
-      await scheduleWallpaperRefresh(base64, intervalMinutes);
-      alert("Wallpaper applied!");
-    } catch (e) {
-      alert("Failed: " + e.message);
-    }
-  };
+  // const handleApply = async () => {
+  //   try {
+  //     const base64 = await captureRef(gridRef, {
+  //       format: "png",
+  //       result: "base64",
+  //       width: 1080,
+  //       height: 1920,
+  //     });
+  //     await setLockScreenWallpaper(base64);
+  //     const intervalMinutes = INTERVAL_MAP[selectedItem.refreshInterval];
+  //     await scheduleWallpaperRefresh(base64, intervalMinutes);
+  //     alert("Wallpaper applied!");
+  //   } catch (e) {
+  //     alert("Failed: " + e.message);
+  //   }
+  // };
 
   return (
     <SafeAreaView className="flex-1 bg-green-50">
@@ -328,7 +309,6 @@ export default function ConfigureScreen() {
             gapSize={gapSize}
             gridPosition={gridPosition}
             roundedSquares={roundedSquares}
-            gridRef={gridRef}
           />
         </Card>
         <View className="h-5" />
@@ -551,24 +531,24 @@ export default function ConfigureScreen() {
         {/* Apply */}
         <TouchableOpacity
           activeOpacity={0.85}
-          // onPress={() => {
-          //   const configData = {
-          //     wallpaperId: selectedItem.id,
-          //     title: selectedItem.title,
-          //     activeColor,
-          //     inactiveColor,
-          //     bgColor,
-          //     squareSize,
-          //     gapSize,
-          //     gridPosition,
-          //     roundedSquares,
-          //     totalCells: selectedItem.totalCells,
-          //     squares: selectedItem.squares,
-          //   };
+          onPress={() => {
+            const configData = {
+              wallpaperId: selectedItem.id,
+              title: selectedItem.title,
+              activeColor,
+              inactiveColor,
+              bgColor,
+              squareSize,
+              gapSize,
+              gridPosition,
+              roundedSquares,
+              totalCells: selectedItem.totalCells,
+              squares: selectedItem.squares,
+            };
 
-          //   console.log("Selected Configuration:", configData);
-          // }}
-          onPress={handleApply}
+            console.log("Selected Configuration:", configData);
+          }}
+          // onPress={handleApply}
           style={{
             backgroundColor: "#22c55e",
             borderRadius: 16,
